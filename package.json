@@ -9,6 +9,9 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@mlc-ai/web-llm": "^0.2.89",
+    "firebase": "^13.4.0",
+    "lucide-react": "^1.86.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
