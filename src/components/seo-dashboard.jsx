@@ -14,6 +14,7 @@ import {
   AlertCircle,
   Globe,
 } from "lucide-react";
+import SEOScannerPanel from "@/components/seo-scanner-panel";
 
 import { useAuth } from "@/lib/auth-context";
 import PageSpeedPanel from "@/components/pagespeed-panel";
@@ -505,6 +506,7 @@ export default function SEODashboard() {
         </>
       )}
       <PageSpeedPanel />
+      <SEOScannerPanel />
     </section>
   );
 }

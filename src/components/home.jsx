@@ -27,7 +27,7 @@ export default function Home() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [projectOpen, setProjectOpen] = useState(true);
   const [photoFailed, setPhotoFailed] = useState(false);
-
+  const [activeOverview, setActiveOverview] = useState("infrastructure");
   const { user, backendUser, logout } = useAuth();
 
   const userName =
@@ -239,26 +239,64 @@ export default function Home() {
         </div>
       </aside>
 
-      {/* Dashboard */}
-      <section className="mx-auto max-w-6xl px-5 py-8 md:px-8 md:py-12">
-
-        <div className="mb-8">
-          <p className="mb-2 text-sm text-gray-500">
-            Your workspace
-          </p>
-
-          <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            Infrastructure overview
-          </h2>
-
-          <p className="mt-2 text-sm text-gray-500">
-            Understand what is happening inside your application.
-          </p>
-        </div>
-        <SEODashboard />
-        <TelemetryDashboard />
       
-      </section>
+{/* Dashboard */}
+<section className="mx-auto max-w-6xl px-5 py-8 md:px-8 md:py-12">
+
+  <div className="mb-7">
+    <p className="mb-2 text-sm text-gray-500">
+      Your workspace
+    </p>
+
+    <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
+      {activeOverview === "infrastructure"
+        ? "Infrastructure overview"
+        : "SEO overview"}
+    </h2>
+
+    <p className="mt-2 text-sm text-gray-500">
+      {activeOverview === "infrastructure"
+        ? "Understand what is happening inside your application."
+        : "Monitor your website's search performance and technical SEO health."}
+    </p>
+  </div>
+
+  {/* Overview selector */}
+  <div className="mb-7 inline-flex w-full rounded-xl border border-gray-200 bg-white p-1.5 shadow-sm sm:w-auto">
+    <button
+      type="button"
+      onClick={() => setActiveOverview("infrastructure")}
+      className={`flex-1 rounded-lg px-5 py-2.5 text-sm font-medium transition sm:flex-none ${
+        activeOverview === "infrastructure"
+          ? "bg-gray-900 text-white shadow-sm"
+          : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+      }`}
+    >
+      Infrastructure
+    </button>
+
+    <button
+      type="button"
+      onClick={() => setActiveOverview("seo")}
+      className={`flex-1 rounded-lg px-5 py-2.5 text-sm font-medium transition sm:flex-none ${
+        activeOverview === "seo"
+          ? "bg-gray-900 text-white shadow-sm"
+          : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+      }`}
+    >
+      SEO overview
+    </button>
+  </div>
+
+  {/* Selected dashboard */}
+  {activeOverview === "infrastructure" ? (
+    <TelemetryDashboard />
+  ) : (
+    <SEODashboard />
+  )}
+
+</section>
+
 
       {/* Floating chat button */}
       <Link
