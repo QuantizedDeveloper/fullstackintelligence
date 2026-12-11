@@ -408,7 +408,7 @@ infra = InfraIntelligence()
         {/* Header */}
         <header className="mb-8">
           <Link
-            href="/home"
+            href="/"
             className="mb-5 inline-flex items-center gap-2 text-sm text-gray-500 transition hover:text-gray-900"
           >
             <ArrowLeft size={16} />

@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-
+import Image from "next/image";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -11,6 +11,10 @@ import {
   sendPasswordResetEmail,
   updateProfile,
   signOut,
+  GoogleAuthProvider,
+  GithubAuthProvider,
+  signInWithRedirect,
+  getRedirectResult,
 } from "firebase/auth";
 
 import { auth } from "@/lib/firebase";
@@ -18,7 +22,11 @@ import { useAuth } from "@/lib/auth-context";
 
 export default function Auth() {
   const router = useRouter();
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const {
+  isAuthenticated,
+  loading: authLoading,
+  error: authError,
+} = useAuth();
 
   const [mode, setMode] = useState("signup");
   const [name, setName] = useState("");
@@ -30,12 +38,57 @@ export default function Auth() {
   const [error, setError] = useState("");
 
   const isSignup = mode === "signup";
+  async function handleOAuthSignIn(providerName) {
+  setLoading(true);
+  setError("");
+  setMessage("");
 
+  try {
+    let provider;
+
+    if (providerName === "google") {
+      provider = new GoogleAuthProvider();
+      provider.setCustomParameters({
+        prompt: "select_account",
+      });
+    } else {
+      provider = new GithubAuthProvider();
+      provider.addScope("read:user");
+      provider.addScope("user:email");
+    }
+
+    await signInWithRedirect(auth, provider);
+  } catch (err) {
+    console.error("OAuth sign-in error:", err);
+    setError("Could not start sign-in. Please try again.");
+    setLoading(false);
+  }
+  }
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
       router.replace("/");
     }
   }, [authLoading, isAuthenticated, router]);
+  useEffect(() => {
+  getRedirectResult(auth).catch((err) => {
+    console.error("OAuth redirect error:", err);
+
+    const messages = {
+      "auth/account-exists-with-different-credential":
+        "An account already exists with this email using another sign-in method.",
+      "auth/unauthorized-domain":
+        "This domain is not authorized for Firebase sign-in.",
+      "auth/popup-closed-by-user":
+        "Sign-in was cancelled.",
+      "auth/operation-not-allowed":
+        "This sign-in provider is not enabled.",
+    };
+
+    setError(
+      messages[err.code] || "Sign-in failed. Please try again."
+    );
+  });
+}, []);
 
   function switchMode(nextMode) {
     setMode(nextMode);
@@ -152,16 +205,23 @@ export default function Auth() {
     <main className="min-h-screen bg-[#fafafa] px-5 py-12 flex items-center justify-center">
       <div className="w-full max-w-[420px]">
         <div className="text-center mb-9">
-          <div className="mx-auto mb-5 h-11 w-11 rounded-2xl bg-black text-white flex items-center justify-center font-semibold text-lg">
-            I
-          </div>
+          <div className="mx-auto mb-5 h-14 w-14 overflow-hidden rounded-2xl">
+  <Image
+    src="/fullstackintelligence.jpg"
+    alt="InfraIntelligence"
+    width={56}
+    height={56}
+    className="h-full w-full object-cover"
+    priority
+  />
+</div>
 
           <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">
-            InfraIntelligence
+            FullstackIntelligence
           </h1>
 
           <p className="mt-2 text-sm text-[#737373]">
-            Understand your infrastructure, simply.
+            Understand your FullstackIntelligence, simply.
           </p>
         </div>
 
@@ -180,22 +240,24 @@ export default function Auth() {
 
           <div className="grid grid-cols-2 gap-3 mb-6">
             <button
-              type="button"
-              disabled
-              className="h-11 rounded-xl border border-[#e5e5e5] flex items-center justify-center gap-2 text-sm font-medium text-[#404040] opacity-60 cursor-not-allowed"
-            >
-              <span className="font-bold text-base">G</span>
-              Google
-            </button>
+  type="button"
+  onClick={() => handleOAuthSignIn("google")}
+  disabled={loading}
+  className="h-11 rounded-xl border border-[#e5e5e5] flex items-center justify-center gap-2 text-sm font-medium text-[#404040] hover:bg-gray-50 disabled:opacity-50"
+>
+  <span className="font-bold text-base">G</span>
+  Google
+</button>
 
             <button
-              type="button"
-              disabled
-              className="h-11 rounded-xl border border-[#e5e5e5] flex items-center justify-center gap-2 text-sm font-medium text-[#404040] opacity-60 cursor-not-allowed"
-            >
-              <span className="font-bold text-base">GH</span>
-              GitHub
-            </button>
+  type="button"
+  onClick={() => handleOAuthSignIn("github")}
+  disabled={loading}
+  className="h-11 rounded-xl border border-[#e5e5e5] flex items-center justify-center gap-2 text-sm font-medium text-[#404040] hover:bg-gray-50 disabled:opacity-50"
+>
+  <span className="font-bold text-base">GH</span>
+  GitHub
+</button>
           </div>
 
           <div className="relative mb-6">
@@ -208,6 +270,14 @@ export default function Auth() {
                 OR CONTINUE WITH EMAIL
               </span>
             </div>
+            {authError && (
+  <p
+    role="alert"
+    className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+  >
+    {authError}
+  </p>
+)}
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">

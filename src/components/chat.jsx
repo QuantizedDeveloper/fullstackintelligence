@@ -1,6 +1,6 @@
 
 "use client";
-
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getAIEngine } from "@/lib/ai/model";
@@ -79,7 +79,7 @@ DEVELOPER ASSISTANCE:
   application performance and software architecture.
 - Provide practical suggestions when relevant.
 
-INFRAINTELLIGENCE ROLE:
+FullstackIntelligence ROLE:
 - You are also the AI assistant for the InfraIntelligence platform.
 - Help users understand their application activity, API requests,
   infrastructure metrics, database operations and application errors.
@@ -589,7 +589,7 @@ const response = await engine.chat.completions.create({
       <aside className="hidden w-[270px] shrink-0 flex-col border-r border-gray-200 bg-[#f8f9fb] p-4 md:flex">
         <div className="mb-8 flex items-center justify-between px-2">
           <span className="text-lg font-semibold tracking-tight">
-            InfraIntelligence
+            FullstackIntelligence 
           </span>
 
           <PanelLeftClose
@@ -685,7 +685,7 @@ const response = await engine.chat.completions.create({
           <aside className="fixed inset-y-0 left-0 z-50 flex w-[285px] flex-col bg-[#f8f9fb] p-4 shadow-xl md:hidden">
             <div className="mb-8 flex items-center justify-between px-2">
               <span className="font-semibold">
-                InfraIntelligence
+                FullstackIntelligence
               </span>
 
               <button
@@ -771,7 +771,7 @@ const response = await engine.chat.completions.create({
               </h1>
 
               <p className="text-xs text-gray-400">
-                Infrastructure assistant
+                FullstackIntelligence assistant
               </p>
             </div>
           </div>
@@ -836,7 +836,13 @@ const response = await engine.chat.completions.create({
           ) : messages.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center px-5 pb-8">
               <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#17191f] text-white shadow-lg">
-                <Sparkles size={25} />
+                <Image
+  src="/AI.jpg"
+  alt="AI Assistant"
+  width={56}
+  height={56}
+  className="h-14 w-14 rounded-2xl object-cover"
+/>
               </div>
 
               <h2 className="text-center text-2xl font-semibold tracking-tight md:text-3xl">
@@ -893,15 +899,21 @@ const response = await engine.chat.completions.create({
                     </div>
                   ) : (
                     <div className="flex max-w-full items-start gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gray-900 text-white">
-                        <Sparkles size={17} />
-                      </div>
+  <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl">
+    <Image
+      src="/AI.jpg"
+      alt="AI Assistant"
+      width={36}
+      height={36}
+      className="h-9 w-9 rounded-xl object-cover"
+    />
+  </div>
 
-                      <div className="min-w-0 flex-1 pt-1">
-                        {item.content ? (
-                          <p className="whitespace-pre-wrap text-sm leading-7 text-gray-700">
-                            {item.content}
-                          </p>
+  <div className="min-w-0 flex-1 pt-1">
+    {item.content ? (
+      <p className="whitespace-pre-wrap text-sm leading-7 text-gray-700">
+        {item.content}
+      </p>
                         ) : (
                           <div className="flex items-center gap-2 text-sm text-gray-400">
                             <LoaderCircle

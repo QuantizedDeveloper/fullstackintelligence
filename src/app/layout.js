@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "InfraIntelligence",
-  description: "Understand your infrastructure, simply.",
+  title: "FullstackIntelligence",
+  description: "Understand your infrastructure & seo, simply.",
 };
 
 export default function RootLayout({ children }) {

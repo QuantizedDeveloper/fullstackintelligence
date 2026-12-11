@@ -7,7 +7,7 @@ import Link from "next/link";
 import TelemetryDashboard from "@/components/telemetry-dashboard";
 import SEODashboard from "@/components/seo-dashboard";
 import ProjectManager from "@/components/project-manager";
-
+import Image from "next/image";
 import {
   Menu,
   Bell,
@@ -205,16 +205,16 @@ export default function Home() {
 
           <div>
             <h1 className="text-lg font-semibold tracking-tight">
-              InfraIntelligence
+              FullstackIntelligence 
             </h1>
 
             <p className="hidden text-xs text-gray-500 sm:block">
-              Infrastructure overview
+              Backend overview
             </p>
           </div>
         </div>
 
-        <Link
+        {/*<Link
           href="/notifications"
           className="relative rounded-xl p-2.5 transition hover:bg-gray-100"
           aria-label="Notifications"
@@ -222,7 +222,7 @@ export default function Home() {
           <Bell size={21} />
 
           <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-blue-500 ring-2 ring-white" />
-        </Link>
+        </Link>*/}
       </header>
 
       {/* Sidebar backdrop */}
@@ -290,7 +290,7 @@ export default function Home() {
                 <span className="h-1.5 w-1.5 rounded-full bg-gray-400" />
 
                 <p className="text-xs text-gray-500">
-                  Subscription: Not active
+                  Free Access 
                 </p>
               </div>
             </div>
@@ -302,7 +302,7 @@ export default function Home() {
           >
             <span className="flex items-center gap-2 text-gray-700">
               <CreditCard size={16} />
-              Subscription
+              Free forever
             </span>
 
             <ArrowUpRight
@@ -489,7 +489,8 @@ export default function Home() {
                 : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
             }`}
           >
-            Infrastructure
+            Backend
+   
           </button>
 
           <button
@@ -501,8 +502,7 @@ export default function Home() {
                 : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
             }`}
           >
-            SEO overview
-          </button>
+            Frontend overview           </button>
         </div>
 
         {/* Selected dashboard */}
@@ -519,7 +519,13 @@ export default function Home() {
         className="fixed bottom-6 right-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#17191f] text-white shadow-xl transition duration-200 hover:scale-105 hover:bg-black active:scale-95"
         aria-label="Open AI chat"
       >
-        <Sparkles size={23} />
+        <Image
+  src="/AI.jpg"
+  alt="AI Assistant"
+  width={56}
+  height={56}
+  className="h-14 w-14 rounded-full object-cover"
+/>
       </Link>
 
     </main>
