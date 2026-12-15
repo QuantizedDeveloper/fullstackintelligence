@@ -502,7 +502,7 @@ export default function Home() {
                 : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
             }`}
           >
-            Frontend overview           </button>
+            Frontend           </button>
         </div>
 
         {/* Selected dashboard */}

@@ -392,14 +392,16 @@ export default function ProjectsPage() {
   const installCommand = "pip install infraintelligence";
 
   const environmentCommand =
-    'export INFRAINTELLIGENCE_API_KEY="your_project_api_key"';
+  'export FULLSTACKINTELLIGENCE_API_KEY="your_project_api_key"';
 
-  const pythonCode = `from infraintelligence import InfraIntelligence
+const pythonCode = `from fullstackintelligence import FullstackIntelligence
 
-# Reads your API key from the environment
-infra = InfraIntelligence()
+# Reads FULLSTACKINTELLIGENCE_API_KEY from your environment
+client = FullstackIntelligence()
 
-# The SDK starts automatically when enabled`;
+# Monitoring starts automatically when enabled
+# Track custom business events:
+client.track("signup", {"plan": "pro"})`;
 
   return (
     <main className="min-h-screen bg-[#f7f8fa] px-4 py-6 text-[#17191f] sm:px-6 lg:px-8">

@@ -149,3 +149,67 @@ export async function deleteConversation(user, conversationId) {
     }
   );
 }
+
+
+function formatLocalDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export async function querySEO(user, dateRange = {}) {
+  const status = await apiRequest(
+    user,
+    "/api/v1/seo/google/status",
+    { cache: "no-store" }
+  );
+
+  if (!status.connected) {
+    return {
+      connected: false,
+      reason: "Google Search Console is not connected.",
+    };
+  }
+
+  if (!status.site_url) {
+    return {
+      connected: true,
+      site_selected: false,
+      reason: "No Search Console website has been selected.",
+    };
+  }
+
+  const end = new Date();
+  end.setDate(end.getDate() - 1);
+
+  const start = new Date(end);
+  start.setDate(start.getDate() - 27);
+
+  const start_date =
+    dateRange.start_date || formatLocalDate(start);
+
+  const end_date =
+    dateRange.end_date || formatLocalDate(end);
+
+  const params = new URLSearchParams({
+    site_url: status.site_url,
+    start_date,
+    end_date,
+  });
+
+  const analytics = await apiRequest(
+    user,
+    `/api/v1/seo/google/analytics?${params.toString()}`,
+    { cache: "no-store" }
+  );
+
+  return {
+    connected: true,
+    site_selected: true,
+    site_url: status.site_url,
+    start_date,
+    end_date,
+    analytics,
+  };
+}
