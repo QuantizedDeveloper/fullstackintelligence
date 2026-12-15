@@ -1,36 +1,133 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# FullstackIntelligence
+
+**Application monitoring, infrastructure insights, and SEO analytics — in one platform.**
+
+FullstackIntelligence helps developers understand the health and performance of their applications and websites through infrastructure monitoring, telemetry analytics, SEO insights, and AI-powered conversations.
+
+## Overview
+
+FullstackIntelligence brings application infrastructure and website performance information together in one dashboard.
+
+### Core Features
+
+- **Infrastructure Monitoring** — Monitor CPU, memory, disk, and application health.
+- **API Monitoring** — Track API requests, successes, failures, and performance.
+- **Database Monitoring** — Observe database operations, writes, errors, and storage metrics.
+- **Business Event Tracking** — Track application events such as signups, logins, orders, and payments.
+- **SEO Analytics** — Connect Google Search Console to view clicks, impressions, CTR, and average position.
+- **PageSpeed Insights** — Analyze mobile and desktop website performance.
+- **SEO Scanner** — Inspect websites for SEO-related issues.
+- **AI Assistant** — Ask questions about your infrastructure and SEO data using supported AI providers.
+
+## Technology Stack
+
+- Next.js
+- React
+- JavaScript
+- Tailwind CSS
+- Firebase Authentication
+- Firestore
+- Lucide Icons
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 22 or a compatible supported version
+- npm
+- A Firebase project
+- A running FullstackIntelligence backend
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/QuantizedDeveloper/fullstackintelligence.git
+cd fullstackintelligence
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+### Environment Variables
+
+Create a `.env.local` file in the project root.
+
+```env
+NEXT_PUBLIC_FIREBASE_API_KEY=
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
+NEXT_PUBLIC_FIREBASE_APP_ID=
+
+NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000
+```
+
+Fill in the Firebase values using your Firebase project configuration.
+
+For production, replace the local API URL with your deployed backend URL.
+
+**Important:** `NEXT_PUBLIC_` variables are included in the client-side application bundle. Never put private credentials or secret API keys in them.
+
+### Run Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open:
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```text
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Production Build
 
-## Learn More
+Build the application:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Start the production server:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run start
+```
 
-## Deploy on Vercel
+## Project Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```text
+src/
+├── app/             # Next.js application routes
+├── components/      # UI components and dashboards
+├── lib/             # Firebase, API and AI utilities
+└── ...
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment
+
+The frontend is designed to communicate with the FullstackIntelligence backend through its configured API base URL.
+
+Cloudflare Workers deployment configuration should be maintained separately from application environment variables.
+
+## Related Projects
+
+- **Backend:** FullstackIntelligence API
+- **Python SDK:** FullstackIntelligence Python SDK
+
+## Development
+
+Contributions, suggestions, and bug reports are welcome.
+
+When reporting an issue, include the relevant error message and steps to reproduce it. Never include passwords, private API keys, or authentication tokens.
+
+---
+
+**FullstackIntelligence**  
+*Understand your stack. Monitor your performance. Make better decisions.*
