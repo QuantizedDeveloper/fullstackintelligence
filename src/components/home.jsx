@@ -202,6 +202,7 @@ export default function Home() {
           >
             <Menu size={22} />
           </button>
+          <img src="/fullstackintelligence.jpg" alt="Logo" className="h-10 w-10 rounded-xl object-cover" />
 
           <div>
             <h1 className="text-lg font-semibold tracking-tight">

@@ -93,6 +93,11 @@ const QUERY_CONFIG = [
   },
 ];
 
+const DISPLAY_CONFIG = [
+  ...QUERY_CONFIG.filter((config) => config.key === "business"),
+  ...QUERY_CONFIG.filter((config) => config.key !== "business"),
+];
+
 const COLORS = {
   blue: "#3b82f6",
   green: "#16a34a",
@@ -650,7 +655,7 @@ function SectionCard({ config, result, rangeHours }) {
   }, [config.key]);
 
   return (
-    <section className="min-w-0 rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm">
+    <section className={`min-w-0 rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm ${config.key === "business" ? "md:col-span-2" : ""}`}>
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-700">
@@ -1055,7 +1060,7 @@ export default function TelemetryDashboard() {
 
       {loading ? (
         <div className="grid gap-4 md:grid-cols-2">
-          {QUERY_CONFIG.map((config) => (
+          {DISPLAY_CONFIG.map((config) => (
             <div
               key={config.key}
               className="animate-pulse rounded-2xl border border-gray-200 bg-white p-5"
@@ -1071,7 +1076,7 @@ export default function TelemetryDashboard() {
         </div>
       ) : (
         <div className="grid min-w-0 gap-4 md:grid-cols-2">
-          {QUERY_CONFIG.map((config) => (
+          {DISPLAY_CONFIG.map((config) => (
             <SectionCard
               key={config.key}
               config={config}
