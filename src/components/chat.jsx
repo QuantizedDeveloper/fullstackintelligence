@@ -4,6 +4,12 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getAIClient, testAIConnection } from "@/lib/ai/ai-client";
+import {
+  saveEncryptedApiKey,
+  unlockEncryptedApiKey,
+  hasEncryptedApiKey,
+  deleteEncryptedApiKey,
+} from "@/lib/ai/secure-key-storage";
 import { useAuth } from "@/lib/auth-context";
 import {
   createConversation,
@@ -289,6 +295,26 @@ export default function Chat() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [testingConnection, setTestingConnection] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState("");
+  const [aiPassphrase, setAIPassphrase] = useState("");
+  const [savedKeyAvailable, setSavedKeyAvailable] = useState(false);
+  const [keyVaultBusy, setKeyVaultBusy] = useState(false);
+  const [keyVaultStatus, setKeyVaultStatus] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    if (aiProvider === "local") {
+      setSavedKeyAvailable(false);
+      return () => { active = false; };
+    }
+    hasEncryptedApiKey(aiProvider)
+      .then((exists) => {
+        if (active) setSavedKeyAvailable(exists);
+      })
+      .catch(() => {
+        if (active) setSavedKeyAvailable(false);
+      });
+    return () => { active = false; };
+  }, [aiProvider]);
 
   useEffect(() => {
     try {
@@ -1150,6 +1176,8 @@ const response =
                   onChange={(event) => {
                     setAIProvider(event.target.value);
                     setAIApiKey("");
+                    setAIPassphrase("");
+                    setKeyVaultStatus("");
                     setAIModel("");
                     setAIBaseUrl("");
                     setError("");
@@ -1186,6 +1214,99 @@ const response =
                       className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-gray-500"
                     />
                   </div>
+                  <div className="space-y-3">
+                    <label className="block text-sm font-medium text-gray-700">
+                      Encryption passphrase
+                    </label>
+                    <input
+                      type="password"
+                      autoComplete="off"
+                      value={aiPassphrase}
+                      onChange={(event) => setAIPassphrase(event.target.value)}
+                      placeholder="Create or enter passphrase"
+                      className="w-full rounded-xl border border-gray-200 px-3 py-3 text-sm outline-none focus:border-gray-500"
+                    />
+                    <p className="text-xs text-gray-500">
+                      Use at least 10 characters. You will need this to unlock your saved key.
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={keyVaultBusy || !aiApiKey.trim() || aiPassphrase.length < 10}
+                        onClick={async () => {
+                          setKeyVaultBusy(true);
+                          try {
+                            await saveEncryptedApiKey(aiProvider, aiApiKey, aiPassphrase);
+                            setSavedKeyAvailable(true);
+                            setKeyVaultStatus("Encrypted key saved in this browser.");
+                          } catch (err) {
+                            setKeyVaultStatus(err?.message || "Could not save key.");
+                          } finally {
+                            setKeyVaultBusy(false);
+                          }
+                        }}
+                        className="rounded-xl bg-gray-900 px-3 py-2 text-xs text-white disabled:opacity-50"
+                      >
+                        Save encrypted key
+                      </button>
+                      <button
+                        type="button"
+                        disabled={keyVaultBusy || !savedKeyAvailable || aiPassphrase.length < 10}
+                        onClick={async () => {
+                          setKeyVaultBusy(true);
+                          try {
+                            const key = await unlockEncryptedApiKey(aiProvider, aiPassphrase);
+                            setAIApiKey(key);
+                            setKeyVaultStatus("Key unlocked for this session.");
+                          } catch (err) {
+                            setKeyVaultStatus(err?.message || "Could not unlock key.");
+                          } finally {
+                            setKeyVaultBusy(false);
+                          }
+                        }}
+                        className="rounded-xl border border-gray-200 px-3 py-2 text-xs disabled:opacity-50"
+                      >
+                        Unlock saved key
+                      </button>
+                      <button
+                        type="button"
+                        disabled={keyVaultBusy || !savedKeyAvailable}
+                        onClick={async () => {
+                          setKeyVaultBusy(true);
+                          try {
+                            await deleteEncryptedApiKey(aiProvider);
+                            setSavedKeyAvailable(false);
+                            setAIApiKey("");
+                            setKeyVaultStatus("Saved key deleted.");
+                          } catch (err) {
+                            setKeyVaultStatus(err?.message || "Could not delete key.");
+                          } finally {
+                            setKeyVaultBusy(false);
+                          }
+                        }}
+                        className="rounded-xl border border-red-200 px-3 py-2 text-xs text-red-600 disabled:opacity-50"
+                      >
+                        Delete saved key
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAIApiKey("");
+                          setAIPassphrase("");
+                          setKeyVaultStatus("Key locked for this session.");
+                        }}
+                        className="rounded-xl border border-gray-200 px-3 py-2 text-xs"
+                      >
+                        Lock
+                      </button>
+                    </div>
+                    {keyVaultStatus && (
+                      <p className="text-xs text-gray-600" role="status">
+                        {keyVaultStatus}
+                      </p>
+                    )}
+                  </div>
+
 
                   <div>
                     <label className="mb-2 block text-sm font-medium text-gray-700">
@@ -1280,8 +1401,8 @@ const response =
             </div>
 
             <p className="mt-4 text-xs leading-5 text-gray-400">
-              Your API key stays in browser memory and is not saved to your account.
-              It will be cleared when the page is refreshed.
+              Your API key is encrypted in this browser and can be unlocked with your passphrase.
+              The unlocked key is cleared when the page is refreshed.
             </p>
           </div>
         </div>

@@ -39,7 +39,13 @@ export default function Home() {
   const [driveConnecting, setDriveConnecting] = useState(false);
   const [driveError, setDriveError] = useState("");
 
-  const { user, backendUser, logout } = useAuth();
+  const {
+    user,
+    backendUser,
+    logout,
+    isAuthenticated,
+    loading: authLoading,
+  } = useAuth();
 
   const userName =
     backendUser?.full_name ||
@@ -224,7 +230,15 @@ export default function Home() {
 
           <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-blue-500 ring-2 ring-white" />
         </Link>*/}
-      </header>
+                {!authLoading && !isAuthenticated && (
+            <Link
+              href="/auth"
+              className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+            >
+              Sign in
+            </Link>
+          )}
+        </header>
 
       {/* Sidebar backdrop */}
       {sidebarOpen && (
