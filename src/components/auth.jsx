@@ -4,6 +4,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -15,6 +16,7 @@ import {
   GithubAuthProvider,
   signInWithRedirect,
   getRedirectResult,
+  signInWithPopup,
 } from "firebase/auth";
 
 import { auth } from "@/lib/firebase";
@@ -22,11 +24,12 @@ import { useAuth } from "@/lib/auth-context";
 
 export default function Auth() {
   const router = useRouter();
+
   const {
-  isAuthenticated,
-  loading: authLoading,
-  error: authError,
-} = useAuth();
+    isAuthenticated,
+    loading: authLoading,
+    error: authError,
+  } = useAuth();
 
   const [mode, setMode] = useState("signup");
   const [name, setName] = useState("");
@@ -38,6 +41,8 @@ export default function Auth() {
   const [error, setError] = useState("");
 
   const isSignup = mode === "signup";
+
+  // Google and GitHub authentication
   async function handleOAuthSignIn(providerName) {
   setLoading(true);
   setError("");
@@ -57,38 +62,54 @@ export default function Auth() {
       provider.addScope("user:email");
     }
 
-    await signInWithRedirect(auth, provider);
+    const result = await signInWithPopup(auth, provider);
+
+    alert(
+      `FIREBASE LOGIN SUCCESS!\nProvider: ${providerName}\nEmail: ${result.user.email}`
+    );
+
   } catch (err) {
-    console.error("OAuth sign-in error:", err);
-    setError("Could not start sign-in. Please try again.");
+    console.error("OAuth error:", err);
+
+    alert(
+      `FIREBASE LOGIN FAILED\nCode: ${err.code}\nMessage: ${err.message}`
+    );
+
+    setError(`${err.code}: ${err.message}`);
+  } finally {
     setLoading(false);
   }
   }
+
+  // Check OAuth redirect result
+  /*useEffect(() => {
+  alert("Checking Firebase OAuth redirect...");
+
+  getRedirectResult(auth)
+    .then((result) => {
+      if (result?.user) {
+        alert(
+          `SUCCESS!\nProvider: ${result.providerId}\nEmail: ${result.user.email}`
+        );
+      } else {
+        alert(
+          "NO REDIRECT RESULT\nFirebase returned null. OAuth did not complete or no redirect result was found."
+        );
+      }
+    })
+    .catch((err) => {
+      alert(
+        `FIREBASE REDIRECT ERROR\nCode: ${err.code}\nMessage: ${err.message}`
+      );
+    });
+}, []);*/
+
+  // Redirect authenticated users
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
       router.replace("/");
     }
   }, [authLoading, isAuthenticated, router]);
-  useEffect(() => {
-  getRedirectResult(auth).catch((err) => {
-    console.error("OAuth redirect error:", err);
-
-    const messages = {
-      "auth/account-exists-with-different-credential":
-        "An account already exists with this email using another sign-in method.",
-      "auth/unauthorized-domain":
-        "This domain is not authorized for Firebase sign-in.",
-      "auth/popup-closed-by-user":
-        "Sign-in was cancelled.",
-      "auth/operation-not-allowed":
-        "This sign-in provider is not enabled.",
-    };
-
-    setError(
-      messages[err.code] || "Sign-in failed. Please try again."
-    );
-  });
-}, []);
 
   function switchMode(nextMode) {
     setMode(nextMode);
@@ -97,6 +118,7 @@ export default function Auth() {
     setPassword("");
   }
 
+  // Email signup and login
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -149,6 +171,8 @@ export default function Auth() {
         setMessage("Checking your account...");
       }
     } catch (err) {
+      console.error("Email authentication error:", err);
+
       const messages = {
         "auth/email-already-in-use":
           "An account with this email already exists.",
@@ -169,13 +193,15 @@ export default function Auth() {
       };
 
       setError(
-        messages[err.code] || "Something went wrong. Please try again."
+        messages[err.code] ||
+        `Something went wrong: ${err.code || err.message}`
       );
     } finally {
       setLoading(false);
     }
   }
 
+  // Password reset
   async function handleForgotPassword() {
     if (!email.trim()) {
       setError("Enter your email address first.");
@@ -194,7 +220,7 @@ export default function Auth() {
       setError(
         err.code === "auth/user-not-found"
           ? "No account was found with this email."
-          : "Could not send the reset email. Please try again."
+          : `Could not send reset email: ${err.code || err.message}`
       );
     } finally {
       setLoading(false);
@@ -204,17 +230,18 @@ export default function Auth() {
   return (
     <main className="min-h-screen bg-[#fafafa] px-5 py-12 flex items-center justify-center">
       <div className="w-full max-w-[420px]">
+
         <div className="text-center mb-9">
           <div className="mx-auto mb-5 h-14 w-14 overflow-hidden rounded-2xl">
-  <Image
-    src="/fullstackintelligence.jpg"
-    alt="InfraIntelligence"
-    width={56}
-    height={56}
-    className="h-full w-full object-cover"
-    priority
-  />
-</div>
+            <Image
+              src="/fullstackintelligence.jpg"
+              alt="FullstackIntelligence"
+              width={56}
+              height={56}
+              className="h-full w-full object-cover"
+              priority
+            />
+          </div>
 
           <h1 className="text-2xl font-semibold tracking-tight text-[#171717]">
             FullstackIntelligence
@@ -226,6 +253,7 @@ export default function Auth() {
         </div>
 
         <section className="rounded-2xl border border-[#e8e8e8] bg-white p-7 shadow-[0_8px_35px_rgba(0,0,0,0.04)]">
+
           <div className="mb-7">
             <h2 className="text-xl font-semibold text-[#171717]">
               {isSignup ? "Create your account" : "Welcome back"}
@@ -233,31 +261,32 @@ export default function Auth() {
 
             <p className="mt-1.5 text-sm text-[#737373]">
               {isSignup
-                ? "Get started with InfraIntelligence."
+                ? "Get started with FullstackIntelligence."
                 : "Sign in to continue to your workspace."}
             </p>
           </div>
 
+          {/* OAuth buttons */}
           <div className="grid grid-cols-2 gap-3 mb-6">
             <button
-  type="button"
-  onClick={() => handleOAuthSignIn("google")}
-  disabled={loading}
-  className="h-11 rounded-xl border border-[#e5e5e5] flex items-center justify-center gap-2 text-sm font-medium text-[#404040] hover:bg-gray-50 disabled:opacity-50"
->
-  <span className="font-bold text-base">G</span>
-  Google
-</button>
+              type="button"
+              onClick={() => handleOAuthSignIn("google")}
+              disabled={loading}
+              className="h-11 rounded-xl border border-[#e5e5e5] flex items-center justify-center gap-2 text-sm font-medium text-[#404040] hover:bg-gray-50 disabled:opacity-50"
+            >
+              <span className="font-bold text-base">G</span>
+              Google
+            </button>
 
             <button
-  type="button"
-  onClick={() => handleOAuthSignIn("github")}
-  disabled={loading}
-  className="h-11 rounded-xl border border-[#e5e5e5] flex items-center justify-center gap-2 text-sm font-medium text-[#404040] hover:bg-gray-50 disabled:opacity-50"
->
-  <span className="font-bold text-base">GH</span>
-  GitHub
-</button>
+              type="button"
+              onClick={() => handleOAuthSignIn("github")}
+              disabled={loading}
+              className="h-11 rounded-xl border border-[#e5e5e5] flex items-center justify-center gap-2 text-sm font-medium text-[#404040] hover:bg-gray-50 disabled:opacity-50"
+            >
+              <span className="font-bold text-base">GH</span>
+              GitHub
+            </button>
           </div>
 
           <div className="relative mb-6">
@@ -270,17 +299,19 @@ export default function Auth() {
                 OR CONTINUE WITH EMAIL
               </span>
             </div>
-            {authError && (
-  <p
-    role="alert"
-    className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
-  >
-    {authError}
-  </p>
-)}
           </div>
 
+          {authError && (
+            <p
+              role="alert"
+              className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+            >
+              {authError}
+            </p>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
+
             {isSignup && (
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-[#404040]">
@@ -393,6 +424,7 @@ export default function Auth() {
             {isSignup
               ? "Already have an account?"
               : "Don't have an account?"}{" "}
+
             <button
               type="button"
               onClick={() => switchMode(isSignup ? "login" : "signup")}
@@ -401,11 +433,13 @@ export default function Auth() {
               {isSignup ? "Sign in" : "Create account"}
             </button>
           </p>
+
         </section>
 
         <p className="mt-6 text-center text-xs text-[#a3a3a3]">
           By continuing, you agree to our Terms of Service and Privacy Policy.
         </p>
+
       </div>
     </main>
   );
